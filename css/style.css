@@ -1,0 +1,252 @@
+:root {
+    --bg: #000;
+    --hint: #8a978d;
+    --accent: #8dffa8;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+*, *::before, *::after {
+    box-sizing: inherit;
+}
+
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+        --bg: #000;
+        --hint: #8a978d;
+    }
+}
+
+:root[data-theme="dark"] {
+    --bg: #000;
+    --hint: #8a978d;
+}
+
+html {
+    scroll-padding-top: env(safe-area-inset-top, 0px);
+}
+
+html,
+body {
+    height: 100%;
+    height: 100dvh; /* Prevents mobile address bar from cutting off the bottom stem & hint */
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-user-select: none;
+    user-select: none;
+    overscroll-behavior: none;
+}
+
+body {
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: none;
+    filter: contrast(1.08); /* Removed heavy drop-shadow so bloomPass() stays silky smooth */
+}
+
+canvas:active {
+    cursor: grabbing;
+}
+
+/* Cinematic vignette overlay */
+body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(
+        circle at center,
+        transparent 52%,
+        rgba(0, 0, 0, 0.72) 100%
+    );
+    z-index: 2;
+}
+
+/* Floating UI buttons */
+#ui {
+    position: fixed;
+    right: calc(12px + env(safe-area-inset-right, 0px));
+    bottom: calc(44px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    z-index: 4;
+}
+
+#ui button {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(138, 151, 141, 0.45);
+    background: rgba(10, 14, 18, 0.55);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    color: var(--hint);
+    font: 18px/1 system-ui, -apple-system, sans-serif;
+    cursor: pointer;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s ease, transform 0.1s ease;
+}
+
+#ui button:hover {
+    background: rgba(138, 151, 141, 0.28);
+}
+
+#ui button:active {
+    transform: scale(0.92);
+}
+
+#ui button[aria-pressed="true"] {
+    background: rgba(141, 255, 168, 0.22);
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+/* Tap-to-start overlay */
+#gate {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0, 0, 0, 0.82);
+    color: var(--hint);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+    letter-spacing: 0.08em;
+    text-align: center;
+    padding: 0 24px;
+    cursor: pointer;
+    z-index: 5;
+}
+
+/* Bottom instruction hint */
+#hint {
+    position: fixed;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    left: 0;
+    right: 0;
+    padding: 0 16px;
+    text-align: center;
+    font: 12px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--hint);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9); /* Keeps hint readable over the bottom stem */
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* --- Phones & touch devices --- */
+@media (max-width: 700px), (pointer: coarse) {
+    #ui {
+        right: calc(12px + env(safe-area-inset-right, 0px));
+        bottom: calc(54px + env(safe-area-inset-bottom, 0px));
+        gap: 10px;
+    }
+    #ui button {
+        width: 46px;
+        height: 46px;
+    }
+    #hint {
+        font-size: 11px;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+    #gate {
+        font-size: 14px;
+    }
+    body::after {
+        background: radial-gradient(
+            circle at center,
+            transparent 62%,
+            rgba(0, 0, 0, 0.6) 100%
+        );
+    }
+}
+
+/* --- Landscape phones --- */
+@media (max-height: 480px) and (orientation: landscape) {
+    #ui {
+        flex-direction: row;
+        bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+    #hint {
+        display: none;
+    }
+}
+
+/* --- Small phones (iPhone SE, 360px Androids) --- */
+@media (max-width: 380px) {
+    #ui {
+        gap: 8px;
+    }
+    #ui button {
+        width: 42px;
+        height: 42px;
+    }
+    #hint {
+        font-size: 10.5px;
+    }
+}
+
+/* --- Tablets: iPad mini & iPad Pro 11" --- */
+@media (pointer: coarse) and (min-width: 600px) and (min-height: 600px) {
+    #ui {
+        right: calc(18px + env(safe-area-inset-right, 0px));
+        bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+        gap: 12px;
+    }
+    #ui button {
+        width: 52px;
+        height: 52px;
+        font-size: 20px;
+    }
+    #ui button#hd,
+    #ui button#z1 {
+        font-size: 14px;
+    }
+    #hint {
+        font-size: 14px;
+        bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    }
+    #gate {
+        font-size: 20px;
+    }
+}
+
+/* --- Large tablets: iPad Pro 12.9" --- */
+@media (pointer: coarse) and (min-width: 1000px) and (min-height: 900px) {
+    #ui {
+        right: calc(26px + env(safe-area-inset-right, 0px));
+        bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+        gap: 14px;
+    }
+    #ui button {
+        width: 58px;
+        height: 58px;
+        font-size: 22px;
+    }
+    #ui button#hd,
+    #ui button#z1 {
+        font-size: 15px;
+    }
+    #hint {
+        font-size: 15px;
+    }
+    #gate {
+        font-size: 22px;
+    }
+}
